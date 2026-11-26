@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Телефонная книга СНГ — Лабораторная работа №13 (Вариант 6)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273549;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --success: #10b981;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+    h1 { margin: 0; font-size: 1.65rem; }
+    .subtitle { color: var(--muted); font-size: 0.92rem; margin-top: 4px; }
+    .stats { display: flex; gap: 10px; flex-wrap: wrap; }
+    .stat-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+    }
+    .stat-pill b { color: var(--primary); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 350px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+    .card h2 { margin: 0 0 14px; font-size: 1.15rem; }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin: 12px 0 6px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+
+    .country-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .country-btn {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: 0.15s;
+    }
+    .country-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .live-preview {
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: var(--surface-2);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      border-left: 3px solid var(--primary);
+    }
+    .live-preview div { margin: 2px 0; }
+
+    .btn {
+      width: 100%;
+      margin-top: 16px;
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--primary-hover); }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      margin-top: 10px;
+    }
+    .btn-outline:hover { background: var(--surface-2); }
+
+    .search-bar {
+      display: grid;
+      grid-template-columns: 190px 1fr 160px;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 640px) { .search-bar { grid-template-columns: 1fr; } }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th { color: var(--muted); font-weight: 600; font-size: 0.82rem; text-transform: uppercase; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+    .badge-protected {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+    .badge-user {
+      background: rgba(59, 130, 246, 0.16);
+      color: #60a5fa;
+    }
+    .actions { display: flex; gap: 6px; }
+    .icon-btn {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.82rem;
+    }
+    .icon-btn:hover:not(:disabled) { border-color: var(--primary); }
+    .icon-btn.del:hover:not(:disabled) { border-color: var(--danger); color: var(--danger); }
+    .icon-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 12px 18px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #fff;
+      font-size: 0.9rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      opacity: 0;
+      transform: translateY(12px);
+      transition: 0.25s;
+      pointer-events: none;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.err { border-left: 4px solid var(--danger); }
+    .toast.ok { border-left: 4px solid var(--success); }
+
+    pre {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      max-height: 260px;
+      overflow: auto;
+      font-size: 0.8rem;
+      color: #93c5fd;
+      display: none;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Телефонная книга СНГ (Python + Web UI)</h1>
+        <div class="subtitle">Лабораторная работа №13 • Вариант 6 • Словарь dict + защита экстренных служб</div>
+      </div>
+      <div class="stats">
+        <div class="stat-pill">Всего записей: <b id="statTotal">0</b></div>
+        <div class="stat-pill">Экстренные (защищено): <b id="statProtected">0</b></div>
+        <div class="stat-pill">Пользовательские: <b id="statUser">0</b></div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Добавить контакт</h2>
+        <label>1. Выберите страну номера</label>
+        <div class="country-tabs" id="countryTabs">
+          <button type="button" class="country-btn active" data-code="KZ">🇰🇿 КЗ (+7)</button>
+          <button type="button" class="country-btn" data-code="RU">🇷🇺 РУС (+7)</button>
+          <button type="button" class="country-btn" data-code="KG">🇰🇬 КРГЗ</button>
+          <button type="button" class="country-btn" data-code="UZ">🇺🇿 УЗБ</button>
+        </div>
+
+        <label for="contactName">2. Имя контакта</label>
+        <input type="text" id="contactName" placeholder="Например: Алия Нурланова" />
+
+        <label for="contactPhone">3. Номер телефона</label>
+        <input type="text" id="contactPhone" value="+7 " placeholder="+7 701 123 45 67" />
+
+        <div class="live-preview" id="livePreview">
+          <div>Страна: <b id="prevCountry">Казахстан</b></div>
+          <div>Оператор: <b id="prevOperator">Не определен</b></div>
+          <div>Регион: <b id="prevRegion">Не определен</b></div>
+        </div>
+
+        <button class="btn" id="addBtn">Добавить в словарь</button>
+        <button class="btn btn-outline" id="toggleDictBtn">Показать словарь Python (JSON)</button>
+        <pre id="dictView"></pre>
+      </div>
+
+      <div class="card">
+        <h2>Список контактов и поиск</h2>
+        <div class="search-bar">
+          <select id="searchMode">
+            <option value="all">Поиск везде</option>
+            <option value="name">По имени</option>
+            <option value="operator">По оператору</option>
+            <option value="region">По региону</option>
+          </select>
+          <input type="text" id="searchQuery" placeholder="Введите имя, Kcell, Beeline, МТС, О!, Ucell, Алматы..." />
+          <select id="countryFilter">
+            <option value="ALL">Все страны</option>
+            <option value="Казахстан">Казахстан</option>
+            <option value="Россия">Россия</option>
+            <option value="Кыргызстан">Кыргызстан</option>
+            <option value="Узбекистан">Узбекистан</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Имя (ключ dict)</th>
+                <th>Телефон</th>
+                <th>Страна</th>
+                <th>Оператор</th>
+                <th>Регион</th>
+                <th>Статус</th>
+                <th>Действия</th>
+              </tr>
+            </thead>
+            <tbody id="contactsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let contacts = {};
+    let countries = {};
+    let selectedCountry = "KZ";
+
+    const toastEl = document.getElementById("toast");
+    function showToast(msg, isError = false) {
+      toastEl.textContent = msg;
+      toastEl.className = "toast show " + (isError ? "err" : "ok");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
+    }
+
+    async function loadContacts() {
+      const res = await fetch("/api/contacts");
+      const data = await res.json();
+      contacts = data.contacts;
+      countries = data.countries;
+      render();
+    }
+
+    async function updateLivePreview() {
+      const phone = document.getElementById("contactPhone").value;
+      const res = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone })
+      });
+      const info = await res.json();
+      document.getElementById("prevCountry").textContent = info.country;
+      document.getElementById("prevOperator").textContent = info.operator;
+      document.getElementById("prevRegion").textContent = info.region;
+    }
+
+    document.getElementById("countryTabs").addEventListener("click", (e) => {
+      const btn = e.target.closest(".country-btn");
+      if (!btn) return;
+      document.querySelectorAll(".country-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      selectedCountry = btn.dataset.code;
+      const c = countries[selectedCountry];
+      if (c) {
+        const phoneInput = document.getElementById("contactPhone");
+        phoneInput.value = c.code + " ";
+        phoneInput.placeholder = c.example;
+        updateLivePreview();
+      }
+    });
+
+    document.getElementById("contactPhone").addEventListener("input", updateLivePreview);
+
+    document.getElementById("addBtn").addEventListener("click", async () => {
+      const name = document.getElementById("contactName").value;
+      const phone = document.getElementById("contactPhone").value;
+      const res = await fetch("/api/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, phone })
+      });
+      const data = await res.json();
+      showToast(data.message, !data.ok);
+      if (data.ok) {
+        contacts = data.contacts;
+        document.getElementById("contactName").value = "";
+        render();
+      }
+    });
+
+    async function editContact(name) {
+      const current = contacts[name];
+      if (!current) return;
+      const newPhone = prompt(`Введите новый номер для "${name}":`, current.phone);
+      if (newPhone === null) return;
+      const res = await fetch("/api/update", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, phone: newPhone })
+      });
+      const data = await res.json();
+      showToast(data.message, !data.ok);
+      if (data.ok) {
+        contacts = data.contacts;
+        render();
+      }
+    }
+
+    async function deleteContact(name) {
+      const res = await fetch("/api/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name })
+      });
+      const data = await res.json();
+      showToast(data.message, !data.ok);
+      if (data.ok) {
+        contacts = data.contacts;
+        render();
+      }
+    }
+
+    document.getElementById("toggleDictBtn").addEventListener("click", () => {
+      const pre = document.getElementById("dictView");
+      pre.style.display = pre.style.display === "block" ? "none" : "block";
+    });
+
+    document.getElementById("searchMode").addEventListener("change", render);
+    document.getElementById("searchQuery").addEventListener("input", render);
+    document.getElementById("countryFilter").addEventListener("change", render);
+
+    function render() {
+      const mode = document.getElementById("searchMode").value;
+      const query = document.getElementById("searchQuery").value.trim().toLowerCase();
+      const countryFilter = document.getElementById("countryFilter").value;
+
+      const entries = Object.entries(contacts);
+      const protectedCount = entries.filter(([, v]) => v.protected).length;
+      document.getElementById("statTotal").textContent = entries.length;
+      document.getElementById("statProtected").textContent = protectedCount;
+      document.getElementById("statUser").textContent = entries.length - protectedCount;
+      document.getElementById("dictView").textContent = JSON.stringify(contacts, null, 2);
+
+      const filtered = entries.filter(([name, info]) => {
+        if (countryFilter !== "ALL" && info.country !== countryFilter) return false;
+        if (!query) return true;
+        if (mode === "name") return name.toLowerCase().includes(query);
+        if (mode === "operator") return info.operator.toLowerCase().includes(query);
+        if (mode === "region") return info.region.toLowerCase().includes(query) || info.country.toLowerCase().includes(query);
+        return (
+          name.toLowerCase().includes(query) ||
+          info.phone.toLowerCase().includes(query) ||
+          info.operator.toLowerCase().includes(query) ||
+          info.region.toLowerCase().includes(query) ||
+          info.country.toLowerCase().includes(query)
+        );
+      });
+
+      const tbody = document.getElementById("contactsBody");
+      tbody.innerHTML = "";
+      for (const [name, info] of filtered) {
+        const tr = document.createElement("tr");
+        const safeName = name.replace(/"/g, "&quot;");
+        tr.innerHTML = `
+          <td><b>${name}</b></td>
+          <td>${info.phone}</td>
+          <td>${info.country}</td>
+          <td>${info.operator}</td>
+          <td>${info.region}</td>
+          <td>
+            ${info.protected
+              ? '<span class="badge badge-protected">🔒 ОБЯЗАТЕЛЬНЫЙ</span>'
+              : '<span class="badge badge-user">Пользовательский</span>'}
+          </td>
+          <td>
+            <div class="actions">
+              <button class="icon-btn" ${info.protected ? "disabled title='Защищено от изменений'" : ""} onclick='editContact("${safeName}")'>Изменить</button>
+              <button class="icon-btn del" ${info.protected ? "disabled title='Защищено от удаления'" : ""} onclick='deleteContact("${safeName}")'>Удалить</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      }
+    }
+
+    loadContacts();
+  </script>
+</body>
+</html>
