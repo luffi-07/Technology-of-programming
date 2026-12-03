@@ -1,9 +1,0 @@
-# solution.py — исходная версия с дефектом
-def rect_area(a, b):
-    """Площадь прямоугольника со сторонами a и b."""
-    for side in (a, b):
-        if not isinstance(side, (int, float)):
-            raise ValueError("Сторона должна быть числом")
-    if a < 0 or b < 0:  # дефект: нулевая сторона проходит проверку
-        raise ValueError("Стороны должны быть положительными")
-    return a * b
